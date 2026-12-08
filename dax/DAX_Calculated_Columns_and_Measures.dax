@@ -1,0 +1,128 @@
+// =====================================================================
+// Smoking and Health Analysis - DAX (Power BI)
+// Table name assumed: Smoking_Health_Analysis  (rename in Power Query if different)
+// =====================================================================
+
+// ---------------- OBJECTIVE 2: CALCULATED COLUMNS ----------------
+// (Modeling > New column; paste one at a time)
+
+Age Group =
+SWITCH(
+    TRUE(),
+    Smoking_Health_Analysis[Age] <= 29, "18-29",
+    Smoking_Health_Analysis[Age] <= 44, "30-44",
+    Smoking_Health_Analysis[Age] <= 59, "45-59",
+    "60+"
+)
+
+Age Group Sort =
+SWITCH(
+    TRUE(),
+    Smoking_Health_Analysis[Age] <= 29, 1,
+    Smoking_Health_Analysis[Age] <= 44, 2,
+    Smoking_Health_Analysis[Age] <= 59, 3,
+    4
+)
+
+// Thresholds: High = 140/90 or above; Elevated = 120/80 or above; else Lower Range.
+// Analytical grouping only, not a diagnosis.
+BP Risk Category =
+SWITCH(
+    TRUE(),
+    Smoking_Health_Analysis[Systolic_BP_mmHg] >= 140
+        || Smoking_Health_Analysis[Diastolic_BP_mmHg] >= 90, "High",
+    Smoking_Health_Analysis[Systolic_BP_mmHg] >= 120
+        || Smoking_Health_Analysis[Diastolic_BP_mmHg] >= 80, "Elevated",
+    "Lower Range"
+)
+
+BP Risk Sort =
+SWITCH(
+    Smoking_Health_Analysis[BP Risk Category],
+    "Lower Range", 1,
+    "Elevated", 2,
+    3
+)
+
+// Estimated exposure (pack-years) = cigarettes per day / 20 x years smoking.
+// Cigarettes_Per_Day is 0 for every Former Smoker in the file, so their exposure cannot be estimated.
+Pack Years =
+DIVIDE(Smoking_Health_Analysis[Cigarettes_Per_Day], 20) * Smoking_Health_Analysis[Years_Smoking]
+
+Smoking Exposure Level =
+SWITCH(
+    TRUE(),
+    Smoking_Health_Analysis[Smoking_Status] = "Never Smoked", "No Exposure",
+    Smoking_Health_Analysis[Smoking_Status] = "Former Smoker", "Former (Not Estimable)",
+    Smoking_Health_Analysis[Pack Years] < 10, "Low (<10 pack-years)",
+    Smoking_Health_Analysis[Pack Years] < 20, "Moderate (10-<20)",
+    "High (20+ pack-years)"
+)
+
+Smoking Exposure Sort =
+SWITCH(
+    Smoking_Health_Analysis[Smoking Exposure Level],
+    "No Exposure", 1,
+    "Former (Not Estimable)", 2,
+    "Low (<10 pack-years)", 3,
+    "Moderate (10-<20)", 4,
+    5
+)
+
+// After creating each *Sort column: select the text column > Column tools > Sort by column > choose its Sort column.
+
+// ---------------- OBJECTIVE 1: KPI MEASURES ----------------
+// Create a blank table "_Measures" (Home > Enter data) and put the measures there.
+
+Total Patients =
+DISTINCTCOUNT(Smoking_Health_Analysis[Patient_ID])
+
+Current Smokers =
+CALCULATE([Total Patients], Smoking_Health_Analysis[Smoking_Status] = "Current Smoker")
+
+Patients With Recorded Organ =
+CALCULATE([Total Patients], Smoking_Health_Analysis[Diagnosed_Organ] <> "No Recorded Organ Condition")
+
+Patients With Recorded Condition =
+CALCULATE([Total Patients], Smoking_Health_Analysis[Health_Condition] <> "No Diagnosed Condition")
+
+// ---------------- SUPPORTING MEASURES ----------------
+
+Current Smoker % =
+DIVIDE([Current Smokers], [Total Patients])
+
+Recorded Condition % =
+DIVIDE([Patients With Recorded Condition], [Total Patients])
+
+Recorded Organ % =
+DIVIDE([Patients With Recorded Organ], [Total Patients])
+
+Avg Cigarettes Per Day =
+AVERAGE(Smoking_Health_Analysis[Cigarettes_Per_Day])
+
+Avg Cigarettes (Current Smokers) =
+CALCULATE(AVERAGE(Smoking_Health_Analysis[Cigarettes_Per_Day]),
+          Smoking_Health_Analysis[Smoking_Status] = "Current Smoker")
+
+Avg Cholesterol =
+AVERAGE(Smoking_Health_Analysis[Total_Cholesterol_mg_dL])
+
+Avg Systolic BP =
+AVERAGE(Smoking_Health_Analysis[Systolic_BP_mmHg])
+
+Avg Diastolic BP =
+AVERAGE(Smoking_Health_Analysis[Diastolic_BP_mmHg])
+
+Avg BMI =
+AVERAGE(Smoking_Health_Analysis[BMI])
+
+// Dynamic subtitle for the report (optional text box > fx)
+Selection Summary =
+"Showing " & FORMAT([Total Patients], "#,0") & " patients | "
+    & FORMAT([Current Smoker %], "0.0%") & " current smokers | "
+    & FORMAT([Recorded Condition %], "0.0%") & " with a recorded condition"
+
+// ---------------- EXPECTED RESULTS (no filters) - use to validate ----------------
+// Total Patients = 10,000 | Current Smokers = 3,015 | Recorded Organ = 7,227 | Recorded Condition = 5,772
+// Age Group: 18-29 = 1,774 | 30-44 = 2,213 | 45-59 = 2,279 | 60+ = 3,734
+// BP Risk: Lower Range = 2,500 | Elevated = 5,053 | High = 2,447

@@ -1,0 +1,24 @@
+{
+  "name": "Sapphire IQ Health",
+  "dataColors": ["#1B2A49", "#7B3FF2", "#2F5BEA", "#00B4F0", "#2A9D8F", "#F4A261", "#E4572E", "#8892A6"],
+  "background": "#FFFFFF",
+  "foreground": "#1B2A49",
+  "tableAccent": "#2F5BEA",
+  "good": "#2A9D8F",
+  "neutral": "#F4A261",
+  "bad": "#E4572E",
+  "textClasses": {
+    "title":   { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#1B2A49" },
+    "label":   { "fontFace": "Segoe UI", "fontSize": 10, "color": "#444444" },
+    "callout": { "fontFace": "Segoe UI Semibold", "fontSize": 28, "color": "#1B2A49" },
+    "header":  { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#1B2A49" }
+  },
+  "visualStyles": {
+    "page": { "*": { "background": [{ "color": { "solid": { "color": "#F3F5FB" } }, "transparency": 0 }] } },
+    "*": { "*": {
+      "title": [{ "show": true, "fontColor": { "solid": { "color": "#1B2A49" } }, "fontSize": 12 }],
+      "background": [{ "show": true, "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
+      "border": [{ "show": true, "color": { "solid": { "color": "#DDE2EE" } }, "radius": 4 }]
+    } }
+  }
+}
